@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { isoWeekOf, mockApi, mondayOf, type ApiError, type CheckDto, type CourseDto, type GroupDto, type RoomDto, type SubjectDto, type UserSummary } from '../mocks/api'
 import { WeekGrid, WeekNav } from './MyWeekPage'
-import {Alert, Button} from "../components/elements/";
+import {Alert, Button, Field, Row, Select, Stack, Card} from "../components/elements/";
+import { Page, PageHeader, SplitLayout} from "../components/layout";
 
 const local = (iso: string) => {
   const d = new Date(iso)
@@ -88,39 +89,42 @@ export default function BuildPage() {
   }
 
   return (
-    <div className="stack">
-      <div className="page-header">
-        <h1>Construction</h1>
-        <div className="row">
-          <select value={groupId} onChange={(e) => setGroupId(e.target.value)} aria-label="Groupe">{groups.map((g) => <option key={g.id} value={g.id}>{g.name} ({g.size})</option>)}</select>
+      <Page>
+        <PageHeader title="Construction">
+          <Row>
+          <Select value={groupId} onChange={setGroupId} options={groups.map((g) => ({ value: g.id, label: `${g.name} (${g.size})` }))} aria-label="Groupe" />
           <WeekNav week={week} setWeek={setWeek} />
-        </div>
-      </div>
+          </Row>
+        </PageHeader>
       {message && <Alert tone="success">{message}</Alert>}
-      <div className="build-layout">
+        <SplitLayout
+            side={
+              <Card as="aside">
+                <Stack>
+                  <h2>{editing ? 'Modifier le cours' : 'Placer un cours'}</h2>
+                  <Field label="Matière"><Select value={form.subjectId} onChange={(subjectId) => setForm({ ...form, subjectId })} placeholder="—" options={subjects.map((s) => ({ value: s.id, label: `${s.name} (${s.plannedHours} h)` }))} /></Field>
+                  <Field label="Enseignant"><Select value={form.teacherId} onChange={(teacherId) => setForm({ ...form, teacherId })} placeholder="—" options={teachers.map((t) => ({ value: t.id, label: t.displayName }))} /></Field>
+                  <Field label="Salle"><Select value={form.roomId} onChange={(roomId) => setForm({ ...form, roomId })} placeholder="—" options={rooms.map((r) => ({ value: r.id, label: `${r.name} (${r.capacity} pl.)` }))} /></Field>
+                  <Field label="Début"><input type="datetime-local" step={900} value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} /></Field>
+                  <Field label="Fin"><input type="datetime-local" step={900} value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} /></Field>
+                  <div aria-live="polite">
+                    {formError && <Alert tone="error">{formError}</Alert>}
+                    {check && (check.ok ? <Alert tone="success">✓ Aucun conflit</Alert> : (
+                        <ul className="conflicts">{check.conflicts.map((c) => <li key={c.code}><strong>{c.code}</strong> — {c.message}</li>)}</ul>
+                    ))}
+                  </div>
+                  <Button variant="primary" disabled={!check?.ok} onClick={save}>{editing ? 'Déplacer' : 'Placer'}</Button>
+                  {editing && (
+                      <Row>
+                        <Button variant="danger" size="small" onClick={remove}>Supprimer</Button>
+                        <Button variant="ghost" size="small" onClick={() => setEditing(null)}>Annuler</Button>
+                      </Row>
+                  )}
+                </Stack>
+              </Card>
+        }>
         <WeekGrid week={week} courses={list} onSelect={select} label={(c) => `${c.teacherName} · ${c.roomName}`} />
-        <aside className="card stack">
-          <h2>{editing ? 'Modifier le cours' : 'Placer un cours'}</h2>
-          <label className="field"><span>Matière</span><select value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}><option value="">—</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.plannedHours} h)</option>)}</select></label>
-          <label className="field"><span>Enseignant</span><select value={form.teacherId} onChange={(e) => setForm({ ...form, teacherId: e.target.value })}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.displayName}</option>)}</select></label>
-          <label className="field"><span>Salle</span><select value={form.roomId} onChange={(e) => setForm({ ...form, roomId: e.target.value })}><option value="">—</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity} pl.)</option>)}</select></label>
-          <label className="field"><span>Début</span><input type="datetime-local" step={900} value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} /></label>
-          <label className="field"><span>Fin</span><input type="datetime-local" step={900} value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} /></label>
-          <div aria-live="polite">
-            {formError && <Alert tone="error">{formError}</Alert>}
-            {check && (check.ok ? <Alert tone="success">✓ Aucun conflit</Alert> : (
-              <ul className="conflicts">{check.conflicts.map((c) => <li key={c.code}><strong>{c.code}</strong> — {c.message}</li>)}</ul>
-            ))}
-          </div>
-          <Button variant="primary" disabled={!check?.ok} onClick={save}>{editing ? 'Déplacer' : 'Placer'}</Button>
-          {editing && (
-            <div className="row">
-              <Button variant="danger" size="small" onClick={remove}>Supprimer</Button>
-              <Button variant="ghost" size="small" onClick={() => setEditing(null)}>Annuler</Button>
-            </div>
-          )}
-        </aside>
-      </div>
-    </div>
+        </SplitLayout>
+    </Page>
   )
 }
