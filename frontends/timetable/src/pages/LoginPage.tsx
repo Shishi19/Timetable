@@ -36,12 +36,10 @@ export default function LoginPage() {
             <form onSubmit={onSubmit}>
                 <Stack>
                     <Field label="Email">
-                        <span>Email</span>
                         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
                                autoFocus/>
                     </Field>
                     <Field label="Mot de passe">
-                        <span>Mot de passe</span>
                         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required/>
                     </Field>
                     <Button variant="primary" type="submit" disabled={loading}>
