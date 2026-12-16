@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage'
 import MyWeekPage from './pages/MyWeekPage'
 import ReferencePage from './pages/ReferencePage'
 import ViewPage from './pages/ViewPage'
+import {Badge, Button} from "./components/elements";
 
 // Utilisateur connecté : gardé en mémoire (état React), jamais dans localStorage.
 interface AuthContextValue {
@@ -55,8 +56,8 @@ function Layout({ children }: { children: ReactNode }) {
         </nav>
         <div className="app-header__user">
           <span className="app-header__name">{user.displayName}</span>
-          {user.role === 'ADMIN' && <span className="badge badge--accent">admin</span>}
-          <button className="btn btn--ghost btn--small" onClick={logout}>Déconnexion</button>
+          {user.role === 'ADMIN' && <Badge tone="accent">admin</Badge>}
+          <Button variant="ghost" size="small" onClick={logout}>Déconnexion</Button>
         </div>
       </header>
       <main className="app-main">{children}</main>
