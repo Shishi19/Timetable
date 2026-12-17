@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react'
 import {mockApi, type ApiError, type GroupDto, type HoursDto} from '../mocks/api'
-import {Alert, Loader, Text, Select, ProgressBar, Row, Card, Stack} from '../components/elements'
+import {Alert, Loader, Select} from '../components/elements'
 import {Page, PageHeader} from "../components/layout";
+import {HoursCard} from "../components/timetable";
 
 export default function HoursPage() {
     const [groups, setGroups] = useState<GroupDto[]>([])
@@ -10,10 +11,7 @@ export default function HoursPage() {
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
-        mockApi.listGroups().then((g) => {
-            setGroups(g);
-            setGroupId((id) => id || g[0]?.id || '')
-        }).catch(() => setGroups([]))
+        mockApi.listGroups().then((g) => { setGroups(g); setGroupId((id) => id || g[0]?.id || '') }).catch(() => setGroups([]))
     }, [])
 
     useEffect(() => {
@@ -23,24 +21,10 @@ export default function HoursPage() {
     return (
         <Page narrow>
             <PageHeader title="Volumes horaires">
-                <h1>Volumes horaires</h1>
-                <Select value={groupId} onChange={setGroupId}
-                        options={groups.map((g) => ({value: g.id, label: g.name}))} aria-label="Groupe"/>
+                <Select value={groupId} onChange={setGroupId} options={groups.map((g) => ({ value: g.id, label: g.name }))} aria-label="Groupe" />
             </PageHeader>
             {error && <Alert tone="error">{error}</Alert>}
-            {!list ? <Loader/> : list.map((h) => (
-                <Card key={h.subjectId}>
-                    <Stack gap="small">
-                        <Row
-                            justify="between"><strong>{h.subjectName}</strong><span>{h.scheduledHours} h planifiées / {h.plannedHours} h prévues</span></Row>
-                        <ProgressBar label={`Réalisé : ${h.doneHours} h`} value={h.doneHours} max={h.plannedHours}/>
-                        <ProgressBar label="Planifié :" tone="accent" value={h.scheduledHours} max={h.plannedHours}/>
-                        {h.scheduledHours < h.plannedHours &&
-                            <Text tone="muted" size="small">Reste {h.plannedHours - h.scheduledHours} h à
-                                placer.</Text>}
-                    </Stack>
-                </Card>
-            ))}
+            {!list ? <Loader /> : list.map((h) => <HoursCard key={h.subjectId} hours={h} />)}
         </Page>
     )
 }
