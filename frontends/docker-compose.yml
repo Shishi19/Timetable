@@ -256,9 +256,11 @@ services:
       - "5151:80"
 
   front-timetable:
-    build: ./timetable
+    build: .
     ports:
       - "5152:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   front-attendance:
     build: ./attendance

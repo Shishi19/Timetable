@@ -1,4 +1,4 @@
-import type { CourseDto, HoursDto } from '../../mocks/api'
+import type { CourseDto, HoursDto } from '../../api/timetable'
 
 const course = (id: string, subjectName: string, day: number, start: string, end: string, past = false): CourseDto => ({
     id,

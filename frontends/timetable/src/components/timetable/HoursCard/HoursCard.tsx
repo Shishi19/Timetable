@@ -1,5 +1,5 @@
-import type { HoursDto } from '../../../mocks/api'
-import { Text, Card, ProgressBar, Row, Stack } from '../../elements/'
+import type { HoursDto } from '../../../api/timetable'
+import { Text, Stack, Row, ProgressBar, Card } from '../../elements/'
 
 export interface HoursCardProps {
     hours: HoursDto
